@@ -1030,6 +1030,11 @@ per-run tables, and code behind every number and figure are public in
 the [vd-macan repository](https://github.com/adamlin1009/vd-macan).
 One script rebuilds this post from the raw logs.
 
+<figure class="log-figure">
+  <iframe src="https://www.youtube-nocookie.com/embed/2FMRxf8Jg98" title="One autocross run at Storm Stadium, Lake Elsinore" width="760" height="428" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <figcaption><span>VIDEO 01</span><span>One run at Storm Stadium · Cal Club autocross</span><a href="https://youtu.be/2FMRxf8Jg98">Watch on YouTube ↗</a></figcaption>
+</figure>
+
 ## The setup
 
 The comparison fits on one line: press the PASM button and my Macan
