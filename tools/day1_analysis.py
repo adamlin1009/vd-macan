@@ -1053,6 +1053,11 @@ own storage. That also meant two independent clocks. Each run gave me
 a sync signature anyway: a launch spike followed by roughly 56
 seconds of car dynamics. I used that signal later to align the files.
 
+<figure class="log-figure">
+  <img src="/log/2026-08-16/racebox-roof-800.jpg" srcset="/log/2026-08-16/racebox-roof-800.jpg 800w, /log/2026-08-16/racebox-roof-1600.jpg 1600w" sizes="(max-width: 620px) calc(100vw - 32px), (max-width: 808px) calc(100vw - 48px), 760px" width="1600" height="900" alt="RaceBox mounted on the Macan's roof between the roof rails" loading="lazy" decoding="async">
+  <figcaption><span>PHOTO 01</span><span>RaceBox on the Macan's roof · GPS and motion data at 25 Hz</span></figcaption>
+</figure>
+
 ## Wrong #1: 200 Hz frames weren't 200 Hz samples
 
 Sample rate sets the highest frequency a channel can resolve. You
@@ -1064,6 +1069,11 @@ Secondary ride, the busy patter that makes a car feel firm, lives at
 roughly 4 to 25 Hz. The RaceBox samples at 25 Hz, so it tops out at
 12.5 Hz. It literally cannot see the top half of the thing I care
 about most. That's why the project also has the IMU.
+
+<figure class="log-figure">
+  <img src="/log/2026-08-16/ahrs-imu-console-800.jpg" srcset="/log/2026-08-16/ahrs-imu-console-800.jpg 800w, /log/2026-08-16/ahrs-imu-console-1600.jpg 1600w" sizes="(max-width: 620px) calc(100vw - 32px), (max-width: 808px) calc(100vw - 48px), 760px" width="1600" height="900" alt="WIT Motion AHRS IMU mounted beside the Macan's center-console cupholders, with its axis markings visible" loading="lazy" decoding="async">
+  <figcaption><span>PHOTO 02</span><span>AHRS IMU on the center console · 200 stored frames/s, about 104 distinct accelerometer samples/s</span></figcaption>
+</figure>
 
 Before I used the IMU data, I characterized the logger. Its stored
 frame rate and distinct-value rates weren't the same:
