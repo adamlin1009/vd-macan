@@ -1015,323 +1015,187 @@ def main():
 
 
 POST_TEMPLATE = r"""---
-title: "Six runs, two damper maps: first data from Storm Stadium"
+title: "Six runs, two damper maps"
 date: "2026-08-16"
-summary: "About $300 of loggers, one autocross, and six runs alternating PASM Normal and Sport+. Three assumptions failed before I could compare the car."
+summary: "My Macan felt a lot more planted in Sport+. I got a higher RMS roll rate on every Sport+ run than on any of my runs in Normal."
 ---
 
-Saturday night, I opened two logger files from my first instrumented
-autocross expecting to compare PASM modes. I didn't get there right
-away. First I had to sort out three bad assumptions: the IMU's sample
-rate, my grip prediction, and the clock linking the two loggers.
+Saturday night I found myself trying to recall whether or not I’d left one of my data loggers in the paddock. I was fairly certain I’d taped it to the center console of my Macan. On the other hand, going by the data I was looking at, it had sat perfectly still through all six of my autocross runs.
 
-This is what I found in six runs. The raw session files, processed
-per-run tables, and code behind every number and figure are public in
-the [vd-macan repository](https://github.com/adamlin1009/vd-macan).
-One script rebuilds this post from the raw logs.
+I’d spent about $300 on the two loggers to see if I could quantify the difference I felt between the suspension settings on my car.
+
+The [raw files, processed data and analysis code are on GitHub](https://github.com/adamlin1009/vd-macan). One Python script goes through the afternoon session and generates the tables, figures and this writeup.
 
 <figure class="log-figure">
   <iframe src="https://www.youtube-nocookie.com/embed/2FMRxf8Jg98" title="One autocross run at Storm Stadium, Lake Elsinore" width="760" height="428" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   <figcaption><span>VIDEO 01</span><span>One run at Storm Stadium · Cal Club autocross</span><a href="https://youtu.be/2FMRxf8Jg98">Watch on YouTube ↗</a></figcaption>
 </figure>
 
-## The setup
+## What I did at Storm Stadium
 
-The comparison fits on one line: press the PASM button and my Macan
-switches between its Normal and Sport+ damper maps. The springs,
-anti-roll bars, and the rest of the hardware stay the same. The map
-is the intended variable.
+On August 15, 2026 I took my Macan S to the SCCA Cal Club autocross at Storm Stadium in Lake Elsinore. For the six runs in the afternoon I alternated between PASM Normal and Sport+, starting in Normal. I left the powertrain in Sport+ and PSM in Sport. The only setting I changed between runs was the one for the dampers.
 
-I alternated it every run. Normal, Sport+, Normal, Sport+,
-Normal, Sport+. Six runs in the afternoon session at Storm Stadium
-(SCCA Cal Club, Lake Elsinore), powertrain locked in Sport+, PSM in
-Sport. The damper button was the only thing I touched all afternoon.
+I set the tires to 37 psi in front and 40 in the rear cold with my dial gauge. The car read 36/39, conveniently 1 psi low at both ends. By the end of the session it read 40/42. I started with about 5/8 of a tank of gas and finished with about 1/2.
 
-The small setup details matter here. I set cold pressures to the
-placard 37/40 with my reference gauge. TPMS showed 36/39 at the
-start, a consistent 1 psi low on both axles, so the offset cancels.
-By the end it read 40/42. Fuel moved from about 5/8 tank to 1/2.
-
-Two loggers rode along: the RaceBox on the roof catching every run at
-25 Hz, and the AHRS IMU on the center console writing 200 Hz to its
-own storage. That also meant two independent clocks. Each run gave me
-a sync signature anyway: a launch spike followed by roughly 56
-seconds of car dynamics. I used that signal later to align the files.
+The RaceBox Mini S was on the roof where it had a good view of the sky. It recorded GPS and motion data at 25 Hz.
 
 <figure class="log-figure">
   <img src="/log/2026-08-16/racebox-roof-800.jpg" srcset="/log/2026-08-16/racebox-roof-800.jpg 800w, /log/2026-08-16/racebox-roof-1600.jpg 1600w" sizes="(max-width: 620px) calc(100vw - 32px), (max-width: 808px) calc(100vw - 48px), 760px" width="1600" height="900" alt="RaceBox mounted on the Macan's roof between the roof rails" loading="lazy" decoding="async">
   <figcaption><span>PHOTO 01</span><span>RaceBox on the Macan's roof · GPS and motion data at 25 Hz</span></figcaption>
 </figure>
 
-## Wrong #1: 200 Hz frames weren't 200 Hz samples
-
-Sample rate sets the highest frequency a channel can resolve. You
-only get to see content below half the sample rate,
-
-$$f_\mathrm{visible} = \tfrac{1}{2} f_\mathrm{sample}.$$
-
-Secondary ride, the busy patter that makes a car feel firm, lives at
-roughly 4 to 25 Hz. The RaceBox samples at 25 Hz, so it tops out at
-12.5 Hz. It literally cannot see the top half of the thing I care
-about most. That's why the project also has the IMU.
+The other logger, a WitMotion WT901SDCL-BT50 AHRS IMU, was indeed in the car, right next to the cupholders.
 
 <figure class="log-figure">
   <img src="/log/2026-08-16/ahrs-imu-console-800.jpg" srcset="/log/2026-08-16/ahrs-imu-console-800.jpg 800w, /log/2026-08-16/ahrs-imu-console-1600.jpg 1600w" sizes="(max-width: 620px) calc(100vw - 32px), (max-width: 808px) calc(100vw - 48px), 760px" width="1600" height="900" alt="WIT Motion AHRS IMU mounted beside the Macan's center-console cupholders, with its axis markings visible" loading="lazy" decoding="async">
   <figcaption><span>PHOTO 02</span><span>AHRS IMU on the center console · 200 stored frames/s, about 104 distinct accelerometer samples/s</span></figcaption>
 </figure>
 
-Before I used the IMU data, I characterized the logger. Its stored
-frame rate and distinct-value rates weren't the same:
+## How I managed to miss six runs
 
-```
-frames written to storage:      200 per second  (exact, clean)
-distinct accelerometer values:  ~104 per second
-distinct gyro values:           ~50 per second
-```
+Looking through the IMU files I could pick out six distinct periods of activity lasting about 56 seconds each. Even the time I spent waiting between runs looked about right. It was only when I went looking for any particular run using the times from the RaceBox that I couldn’t find it.
 
-The sensor writes 200 frames a second, but its fusion loop produces
-about 104 new accelerometer values a second. Nearly half the frames
-repeat the previous value. That still clears my requirement because
-104 Hz covers the 4 to 25 Hz band four times over. The product listing
-doesn't make that distinction. My ingest code drops the duplicates
-before it computes a spectrum.
+By my first run the IMU clock was already @@OFF1@@ seconds behind GPS. By my last it was @@OFF6@@ seconds behind. I’d been looking at the car sitting in the paddock after each run.
 
-## Timing runs without timing equipment
+I could’ve lined up the first run by hand. By the last one I’d have been off by 51 seconds, which is pretty much the amount of time it took me to drive the course.
 
-The event has timing lights, but those numbers live on a results
-sheet, not in my logger file. The file gives me GPS instead.
+The one thing I knew both loggers had picked up was my driving. I cross-correlated their horizontal acceleration envelopes, essentially sliding the recordings past one another to see where the launches, turns and braking lined up best. This gave me an offset for each run.
 
-Every run starts with hard acceleration from a stop and ends with a
-large braking event. I built virtual gates from the six trajectories:
-a start line where speed first crosses 5 m/s, and a finish line just
-before the terminal braking. The six launch points landed within 0.7
-m of one another, tighter than I expected.
+$$t_\mathrm{GPS} = t_\mathrm{IMU} + \mathrm{OFF}(t), \qquad
+\mathrm{OFF}(t) = a + b\,t.$$
 
-Then I calibrated the pair against the two official times I
-remembered. The fit barely moved the start line, but it pulled the
-finish 23 m before the braking point. At 22 m/s, the car crosses the
-lights flat-out and doesn't reach that obvious brake event for about
-another second. I show the calibrated GPS virtual-gate estimates to
-tenths; the fit residual against those two remembered times is about
-0.11 s rms.
+I fit a separate line to each file since the starting error \(a\) changed when I cycled the power. The slope came out to \(b \approx 20\) ms per second. The clock was running about 2% slow.
+
+The correlations ranged from @@XCLO@@ to @@XCHI@@ per run with residuals within about ±130 ms of the fitted lines. After alignment the correlation between the two lateral acceleration channels got as high as \(r = @@AYHI@@\). The longitudinal acceleration and yaw rate lined up as well.
+
+## How many readings did I get?
+
+There was a reason I’d bothered getting a second logger in the first place. I wanted to look at secondary ride, the higher frequency vibrations you feel driving over rough pavement, roughly 4 to 25 Hz. At 25 Hz the RaceBox can only resolve frequencies below 12.5 Hz, since the limit is
+
+$$f_\mathrm{visible} = \tfrac{1}{2} f_\mathrm{sample}.$$
+
+I’d set the IMU to record at 200 Hz. Going by its own clock I had a frame every 5 ms, very consistently. Then I started counting how often the numbers in those frames actually changed.
+
+| What I counted | Per second |
+| --- | ---: |
+| Frames saved | 200 |
+| Distinct accelerometer readings | About 104 |
+| Distinct gyro readings | About 50 |
+
+In other words, almost half the time I got the same acceleration I’d gotten 5 ms earlier. The accelerometer still updated often enough for the range I was interested in. I dropped the duplicate frames before doing any spectral analysis.
+
+## Timing myself
+
+I had GPS coordinates for the entire afternoon and no indication in the file of when I’d gone through the timing lights. Of my six official times I could remember two, for runs 5 and 6.
+
+I took the location where I first reached 5 m/s after launching as a reference for the start. All six of those points fell within 0.7 m of one another, which I thought was pretty good. For the finish I started with a point about 5 m before I got on the brakes for the last time each run.
+
+Fitting the gates to the two times I remembered moved the start 2 m down the course and the finish another 23 m earlier. Twenty-three meters seems like quite a bit until I consider that I’m still flat out when I go through the lights. At 22 m/s, if I wait all of a second to get on the brakes I’m already 22 m past them.
 
 @@FIG_MAP@@
 
-## The runs
+These are GPS virtual-gate estimates. The RMS residual against the two times I used to set the gates was about 0.11 s, so I’m only showing tenths. I don’t have an independent check of the timing accuracy.
 
 | run | PASM | GPS virtual-gate estimate [s] | vmax [mph] | peak lat [g] |
 |---|---|---|---|---|
 @@TABLE@@
 
-Sport+ holds the day's best GPS estimate, and the mode averages sit
-about half a second apart. Run 4 was the slow one. That was my driving
-mistake, not a damper result.
-
-These are GPS virtual-gate estimates, shown to tenths because the
-calibration residual is about a tenth. They are also
-three unmatched competition runs per mode. Driver inputs and lines
-weren't matched, so neither the time gap nor the
-response differences can be attributed to PASM.
-
-From the seat, the modes felt like different cars even though their
-estimated times were separated by tenths on a 52-second course. That
-gap between the subjective impression and the logged result is what I
-want to measure, but this session can't assign its cause.
+My quickest run was in Sport+. I also managed to go slower on run 4 in Sport+ than I did on either of the Normal runs immediately before and after it. I can take credit for that one. I made a driving mistake.
 
 @@FIG_TIMES@@
 
+The averages were about half a second apart. Run 6 in Sport+ was seven tenths quicker than run 5 in Normal. I certainly wouldn’t mind being able to pick up seven tenths by pressing a button.
+
+I had three unmatched competition runs per mode. I took different lines and drove harder in Sport+, so neither the time gap nor the response differences can be attributed to PASM.
+
 @@FIG_SPEED@@
 
-## Wrong #2: the grip prediction failed
+## How far off I was about the tires
 
-Before any data existed, I put a number on the record: a
-2.2-ton-class SUV on touring all-seasons should top out around
-0.75–0.85 g.
+Before the event I’d figured a 2.2-ton-class SUV on touring all-seasons would manage somewhere around 0.75–0.85 g laterally. I’d also had the foresight to put that in writing.
 
-The primary measurement is the raw roof-mounted RaceBox channel across
-all six runs: 95th percentile @@P95@@ g, peak @@MAX@@ g. I missed by a
-wide margin, so the registered prediction stays in the report.
-
-Two caveats stay attached. The raw
-roof-mounted values remain the primary grip result. Body roll tilts
-the RaceBox and leaks a slice of gravity into the lateral channel, so
-below I apply one roll-gradient correction as an exploratory
-sensitivity check, not a replacement measurement. And an autocross
-rewards brief peaks, not skidpad steady-state.
+I took all the samples between the gates where I was going over 8 m/s and exceeding 0.3 g laterally in either direction. Across the six runs the 95th percentile of the absolute lateral acceleration was **@@P95@@ g**. The peak was **@@MAX@@ g**.
 
 @@FIG_GG@@
 
-## Wrong #3: the IMU clock drifted by two percent
+I wouldn’t go around telling people my Macan could pull that on a skidpad. For one thing, at an autocross I didn’t have to sustain it. Also, when the car leans over so does the accelerometer on the roof. Some of what I’m picking up along its lateral axis is gravity.
 
-My first pass at the IMU file said the sensor sat perfectly still
-through every run window. Flat. Nothing. I first suspected it had
-spent the session in the paddock while I drove.
+The raw roof-mounted values remain the primary grip result. I did try one roll-gradient correction as an exploratory sensitivity check. To do that I first needed some idea of how far the car was leaning over.
 
-It hadn't. The file contained six unmistakable 56-second bursts of
-car dynamics, spaced exactly like the run schedule. They just weren't
-where the timestamps said they'd be.
+## What I meant by body roll
 
-The failure was clock drift. File time relates to true time through
-an offset,
+I’d intended to fill out a rating sheet after each run before looking at any of the data. I didn’t. I wrote down my impressions the following day, from memory and knowing which setting I’d used.
 
-$$t_\mathrm{GPS} = t_\mathrm{IMU} + \mathrm{OFF}(t), \qquad
-\mathrm{OFF}(t) = a + b\,t,$$
-
-and the fitted drift came out around \( b \approx 20 \) ms per
-second. That's the two percent. The offset was @@OFF1@@ s at run 1
-and @@OFF6@@ s by run 6. Fifty-one seconds of drift in one afternoon.
-The IMU frames are spaced a regular 5.000 ms apart relative to one
-another, but the clock runs slow and every power cycle resets the
-starting error. My analysis windows were cutting through empty
-paddock time while the actual runs sat two minutes away in file time.
-
-The correction needed no new hardware. I cross-correlated the
-acceleration envelope against the RaceBox and fit the
-\( \mathrm{OFF}(t) \) line per file. Per-run correlation came out
-@@XCLO@@ to @@XCHI@@ with residuals inside ±130 ms. After alignment,
-IMU lateral tracks GPS lateral at \( r = @@AYHI@@ \), longitudinal
-tracks longitudinal, and yaw tracks yaw.
-
-The per-session checklist now has two clock checks: measure each
-logger against GPS, and look for the sync signal already present in
-the driving data.
-
-## What did the seat measure? Rate isn't angle
-
-What I remembered from the seat, written down the day after (the
-per-run blind sheets fell to the event-day rush, so this is memory
-and I'm labeling it as memory): Normal had way more body roll, pitch,
-and yaw. Sport+ felt planted and reactive.
-
-The first relevant channel is the roll-rate gyro.
+In Normal I felt a lot more body roll, pitch and yaw, although I thought the car still drove quite nicely. In Sport+ it felt a lot more planted and reactive. Going by this description I’d have expected to see higher numbers for the Normal runs in the plot below.
 
 @@FIG_ROLL@@
 
-At first glance, the gyro disagrees. Roll-rate RMS is
-*higher* in Sport+, not lower: @@RS@@ °/s against @@RN@@ °/s, about
-@@RGAIN@@% more. Normalize by how hard the car was being driven,
-\( \mathrm{RMS}(p)\,/\,\mathrm{RMS}(\dot a_y) \), and the values are
-almost equal: @@NRM_N@@ against @@NRM_S@@.
+My lowest RMS roll rate in Sport+ was 4.59 °/s. My highest in Normal was 4.55 °/s. I got @@RN@@ °/s on average in Normal and @@RS@@ °/s in Sport+, about @@RGAIN@@% higher.
 
-I had been using roll rate and roll angle as if they were the same
-thing. The basic roll equation separates them:
+I also wanted to account for how quickly I was changing direction. For each run I divided the RMS roll rate by the RMS rate of change of lateral acceleration. The averages of those ratios, \(\mathrm{RMS}(p)\,/\,\mathrm{RMS}(\dot a_y)\), were nearly identical, @@NRM_N@@ in Normal and @@NRM_S@@ in Sport+.
+
+Had somebody asked me how much body roll my car had, I’d probably have described how far it leaned over. I’d gone and measured how fast it was leaning over.
+
+Ignoring roll inertia for a moment, I can write the balance of moments as
 
 $$K_\varphi\,\varphi + C_\varphi\,\dot\varphi = m\,h_s\,a_y$$
 
-where \( \varphi \) is the roll angle, \( K_\varphi \) is the roll
-stiffness (springs and anti-roll bars, stock, fixed),
-\( C_\varphi \) is the roll damping (the dampers, the one thing PASM
-touches), and \( m\,h_s\,a_y \) is the overturning moment from
-cornering. In a steady corner, \( \dot\varphi = 0 \), so
+where the right-hand side is the moment trying to roll the car as I corner. The springs and anti-roll bars contribute roll stiffness \(K_\varphi\) and the dampers contribute roll damping \(C_\varphi\). The first term depends on the angle \(\varphi\) and the second on how quickly that angle is changing.
+
+Say I drive around in a circle at a constant speed and give the car time to settle. At that point \(\dot\varphi = 0\), leaving me with
 
 $$\varphi_\mathrm{ss} = \frac{m\,h_s}{K_\varphi}\,a_y$$
 
-and \( C_\varphi \) drops out. The damper term multiplies roll *rate*,
-so it doesn't set the final angle once the car settles into a corner.
-With the same springs and anti-roll bars, PASM changes the transition,
-not the steady-state lean in this model.
+The one coefficient I can change from the driver’s seat has conveniently disappeared. With the same springs and anti-roll bars I’d expect the same final angle at a given lateral acceleration in this model. How the car gets there is another matter. In a slalom, by the time the car might have settled in one direction I’m already turning the other way.
 
-The phrase "body roll" had been doing too much work. I meant roll
-angle, which is spring territory, and roll rate, which is damper
-territory. "Planted and reactive" describes rate. A tighter response
-can produce more roll rate, not less, so the gyro fit the remembered
-seat impression. I had asked it the wrong question.
+I can see how a car that responds more quickly could feel more planted and still give me a higher roll rate. I also know I drove it harder in Sport+. I can’t separate the two with these runs.
 
-One real confound stays attached: I drove the Sport+ runs harder.
-Separating "the car responds faster" from "the driver asked for more"
-would need a future matched-input study after a suitable venue exists.
+## Getting an angle out of the RaceBox
 
-## Five derived analyses
+The bit of gravity I was picking up earlier actually comes in quite handy here. If I can estimate lateral acceleration some other way, the discrepancy between the two measurements should give me an idea of how far the car has rolled.
 
-Once the clocks lined up, I tried five derived analyses. One produced
-a usable number. Four didn't.
-
-The useful one starts with two channels that disagree for a known
-reason. An accelerometer bolted to the body reads cornering force plus
-a slice of gravity leaking through the roll angle. GPS speed times
-gyro yaw rate reads cornering force alone, with no gravity term:
+For small roll angles the accelerometer reads approximately \(a_y + g\,\varphi\). In a steady turn I can also estimate the lateral acceleration by multiplying GPS speed by yaw rate.
 
 $$a_\mathrm{meas} \approx a_y + g\sin\varphi \approx a_y + g\,\varphi,
 \qquad a_\mathrm{kin} = v\,\dot\psi.$$
 
-The gap between those channels estimates roll angle:
+Subtracting the two gives me the part I’m interested in.
 
 $$\varphi \approx \frac{a_\mathrm{meas} - a_\mathrm{kin}}{g}.$$
 
-The roll gradient is then just the slope \( G = d\varphi/da_y \) in
-degrees per g. Both channels come from the same device, so the clock
-drift between devices can't affect this analysis. I sampled where
-cornering is quasi-steady and regressed each run:
+After all the trouble I went through to get the clocks to agree, every measurement I need for this calculation comes from the RaceBox.
+
+I picked out the portions of each run that came closest to steady cornering and fit a line to roll angle versus lateral acceleration. The slope \(G = d\varphi/da_y\) gives me an estimate of the roll gradient in degrees per g.
 
 @@FIG_RGRAD@@
 
-The fitted gradients were **Normal: @@RGN@@ °/g** (per-run @@RGNLO@@
-to @@RGNHI@@) and **Sport+: @@RGS@@ °/g** (@@RGSLO@@ to @@RGSHI@@).
-The ranges don't touch; every Normal run produced a higher estimated
-gradient than every Sport+ run.
+In Normal I got **@@RGN@@ °/g**, ranging from @@RGNLO@@ to @@RGNHI@@ over the three runs. In Sport+ I got **@@RGS@@ °/g**, ranging from @@RGSLO@@ to @@RGSHI@@. This time every Normal run gave me a higher estimate than every Sport+ run.
 
-That ~0.8 °/g split is not a PASM attribution. A true steady-state
-gradient shouldn't split with the same springs, but an autocross never
-gives me truly steady samples. Even the calmest windows carry some
-leftover \( \dot\varphi \), which lets damping enter a measurement
-meant to exclude it. Damping is one plausible contribution; unmatched
-driver inputs are another, and this dataset can't separate them.
+I’ve just spent several paragraphs explaining why I wouldn’t expect the steady-state gradients to differ. Then again, “the closest I came to steady cornering at an autocross” is a rather generous definition of steady cornering. If the body is still rolling, \(\dot\varphi\) is still in the equation. Relaxing the criteria I used to pick out those sections brought the estimates closer together. Grouping the points by lateral acceleration also showed that the slope got steeper at higher g’s. Fitting one straight line to each run obscures some of that.
 
-Two checks help bound the interpretation. Loosen the steadiness
-filter and the split shrinks toward overlap. The binned means also bow
-steeper at high g, which says the relationship is progressive and one
-slope is only a summary. A genuinely steady number would need a future
-constant-radius study, only after a suitable venue exists.
+Damping could’ve contributed to the roughly 0.8 °/g difference. So could the way I drove. I’d want to try this at a constant radius with comparable inputs before attributing the difference to the damper setting.
 
-The gradient also shows the possible scale of the roof-mount
-confound. With \( G \approx 2.5 \) °/g, or
-\( G_\mathrm{rad} \approx 0.044 \),
+As for my original grip estimate, a gradient of about 2.5 °/g gives me \(G_\mathrm{rad} \approx 0.044\) radians per g. Applying that estimate across all six runs,
 
 $$a_\mathrm{roll\ adjusted} \approx
 \frac{a_\mathrm{meas}}{1 + G_\mathrm{rad}}$$
 
-the exploratory correction is about 4%:
-@@P95@@ g becomes @@P95C@@ g sustained, and @@MAX@@ g becomes @@MAXC@@
-g peak. The raw roof-mounted values remain primary because the roll
-gradient is itself quasi-steady and approximate. The prediction is
-still wrong after the sensitivity check.
+brings the 95th percentile down from @@P95@@ to @@P95C@@ g and the peak from @@MAX@@ to @@MAXC@@ g, a correction of about 4%. The gradient itself is approximate. In any case I was still quite wrong about the tires.
 
-The other four analyses didn't produce usable results:
+## A few other things I tried
 
-- **Roll transfer function per mode.** Coherence between lateral
-  input and roll rate never reached 0.6 at any frequency. On a
-  course, the road excites roll as much as the driver does, and the
-  estimator doesn't have enough usable input.
-- **Launch and brake pitch transients.** Driver variance swamps the
-  mode signal, and the roof lever-arm contaminates the accelerometer
-  during pitch transients.
-- **Dive and squat gradients.** Autocross braking is a two-second
-  ramp, never quasi-steady. Correlations near zero.
-- **Repeated-bump ringdowns.** Storm Stadium's lot is smooth. Three
-  vertical events all session, none recurring.
-
-All four need the same thing: controlled inputs, not another pass at
-the same session.
-
-## What this session changed
-
-- Characterize the instrument before the experiment.
-- Write predictions down before the data exists.
-- Record what each sensor is bolted to.
-- Measure each logger's clock against a reference.
-- When an analysis needs cleaner inputs, collect controlled inputs.
+- **Roll transfer function.** Both the road and my steering excited the car in roll. Coherence between lateral acceleration and roll rate never reached 0.6 at any frequency. I couldn’t get a useful transfer function for either mode.
+- **Pitch on launch and under braking.** I was too inconsistent with the pedals. Having the accelerometer all the way up on the roof also meant that as the car pitched, the sensor moved through a larger arc than it would’ve closer to the pitch axis.
+- **Dive and squat gradients.** I’d spend about two seconds building up to hard braking and virtually no time holding it steady. I got correlations close to zero.
+- **How quickly the car settled after a bump.** For once I would’ve appreciated a few more bumps in the pavement. I found three distinct vertical events in the entire session and couldn’t find one I’d gone over repeatedly.
 
 ## Future studies, only after a suitable venue exists
 
-The current campaign was one autocross day. It is complete. No tire
-experiment, controlled-input ride measurement, step-steer set, or
-constant-radius set ran. None is scheduled.
+> **Archive note.** The current campaign was one autocross day. It is complete. I didn’t run the tire pressure experiment, the controlled ride tests, the step-steers or the constant-radius tests. None is scheduled.
 
-If a suitable closed venue becomes available, future studies could add
-blind per-run ratings, fixed-speed step-steers, constant-radius or spiral
-ramps, and repeated passes over one bump. Only measured controlled-input
-data could support a quarter-car fit or semi-active study. Until then,
-those remain proposals, not results.
+I’d have needed a closed venue where I could repeat a steering input at a fixed speed, drive constant-radius turns or constant-steer spirals and make several passes over the same bump. Without the controlled ride measurements I never got to the quarter-car model or the semi-active damping strategies in the [original plan](/log/2026-08-05-macan-instrumentation-plan).
+
+I could’ve filled out the rating sheets at Storm Stadium though. Looking at the plots now, I’d particularly like to know what I thought of the car immediately after run 4.
 """
 
 
